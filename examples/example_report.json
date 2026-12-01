@@ -1,0 +1,85 @@
+{
+  "customer": "Demo Customer",
+  "approved": [
+    {
+      "name": "Jtibot Co., Ltd.",
+      "website": "jtibot.com",
+      "funding": {
+        "last_round_amount_usd": 15004201.0,
+        "last_fundraise_date": "2026-11-25",
+        "last_round_type": "series_a"
+      },
+      "headcount": 17,
+      "brief": "Jtibot Co., Ltd. develops autonomous driving cleaning robots for outdoor scenarios of 10,000 square meters. The company is at the Series A stage, having raised $15,004,201 on 2026-11-25. Its products are in operation in large-scale cultural and creative parks, industrial parks, and scenic spots. The company states its cumulative number of outdoor landing scenarios ranks first in the Bay Area.",
+      "review": {
+        "verdict": "needs_check",
+        "flags": [
+          {
+            "claim": "The company states its cumulative number of outdoor landing scenarios ranks first in the Bay Area.",
+            "reason": "This claim is made by the company and is not independently verifiable from the provided source."
+          }
+        ]
+      },
+      "site_read": true,
+      "status": "approved"
+    },
+    {
+      "name": "北京中安吉泰科技有限公司",
+      "website": "3h-technology.com",
+      "funding": {
+        "last_round_amount_usd": 15004201.0,
+        "last_fundraise_date": "2026-11-25",
+        "last_round_type": "series_b"
+      },
+      "headcount": 3,
+      "brief": "Beijing Zhong An Ji Tai Technology Co., Ltd. (北京中安吉泰科技有限公司) is an information technology and services company. It develops robots and software for energy facility monitoring, diagnosis, maintenance, and patrol, including solutions for thermal and wind power. The company is at the Series B stage, having raised $15,004,201 on 2026-11-25. Its team consists of 3 people.",
+      "review": {
+        "verdict": "ok",
+        "flags": []
+      },
+      "site_read": true,
+      "status": "approved"
+    }
+  ],
+  "rejected_count": 1,
+  "skipped": [
+    {
+      "name": "Easyapp",
+      "reason": "no website"
+    },
+    {
+      "name": "METAPYXL",
+      "reason": "funding date is in the future (2026-12-01)"
+    },
+    {
+      "name": "Retailr AI",
+      "reason": "funding date is in the future (2026-12-01)"
+    },
+    {
+      "name": "Tedence",
+      "reason": "funding date is in the future (2026-11-30)"
+    }
+  ],
+  "seconds_taken": 36.5,
+  "economics": {
+    "approved": 2,
+    "researched": 3,
+    "revenue": 10.0,
+    "our_cost": 0.731,
+    "cost_breakdown": {
+      "crustdata": 0.72,
+      "olostep": 0.006,
+      "gemini": 0.005
+    },
+    "margin": 9.27,
+    "margin_pct": 93,
+    "human_minutes": 90,
+    "human_cost": 30.0,
+    "agent_seconds": 36.5,
+    "assumptions": {
+      "price_per_brief": 5.0,
+      "analyst_minutes": 30,
+      "analyst_rate": 20.0
+    }
+  }
+}

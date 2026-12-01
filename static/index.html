@@ -3,233 +3,370 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Startup Scout: funding research, reviewed by a person</title>
+<meta name="theme-color" content="#0f1f2e">
+<title>Startup Scout: funding research, finished and checked by a person</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #101b33;
-    --ink-2: #1b2a4a;
-    --paper: #f2f4f7;
-    --surface: #ffffff;
-    --line: #d9dee7;
-    --text: #1a2233;
-    --muted: #5f6b80;
-    --accent: #2f5bea;
-    --accent-dark: #2447c0;
-    --amber: #a8610a;
-    --amber-bg: #fdf0d9;
-    --green: #1b6e45;
-    --green-bg: #dff3e8;
-    --red: #b42318;
-    --red-bg: #fde4e1;
-    --serif: "Newsreader", Georgia, "Times New Roman", serif;
-    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ink:#0f1f2e; --ink-2:#182c40; --ink-line:#2c4560;
+    --paper:#edf0f2; --surface:#fff; --line:#d5dbe2;
+    --text:#17222e; --muted:#5b6877;
+    --accent:#2f6bff; --accent-dark:#1f52d6;
+    --mark:#ffd84a; --mark-bg:#fff4c2; --mark-ink:#5c4700;
+    --green:#17794b; --green-bg:#dcf3e6; --red:#b3261e; --red-bg:#fde5e2;
+    --display:"Bricolage Grotesque", system-ui, "Segoe UI", sans-serif;
+    --serif:"Newsreader", Georgia, "Times New Roman", serif;
   }
   * { box-sizing: border-box; }
-  html { scroll-padding-top: 16px; }
-  body { margin: 0; font-family: var(--sans); color: var(--text); background: var(--paper); line-height: 1.5; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin:0; font-family:var(--display); color:var(--text); background:var(--paper); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  #bg { position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .page { position:relative; z-index:1; }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 clamp(20px,4vw,40px); }
 
-  #bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-  .layout { display: grid; grid-template-columns: 360px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+  /* ---------- navigation ---------- */
+  .nav { position:sticky; top:0; z-index:20; background:rgba(15,31,46,.88); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); color:#e8eef5; }
+  .nav-in { display:flex; align-items:center; justify-content:space-between; height:64px; gap:16px; }
+  .logo { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:600; font-size:19px; letter-spacing:-.01em; }
+  .nav-links { display:flex; align-items:center; gap:22px; font-size:15px; }
+  .nav-links a, .nav-links button.link { color:#c9d5e2; text-decoration:none; background:none; border:0; font:inherit; cursor:pointer; padding:0; }
+  .nav-links a:hover, .nav-links button.link:hover { color:#fff; }
+  .nav-links a.nav-cta { background:var(--accent); color:#fff; padding:9px 16px; border-radius:8px; font-weight:600; }
+  .nav-links a.nav-cta:hover { background:var(--accent-dark); }
 
-  /* ---------- request panel ---------- */
-  aside { background: var(--ink); color: #e8ecf5; padding: 36px 28px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-  .brand { font-family: var(--serif); font-size: 34px; line-height: 1.05; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
-  .pitch { margin: 8px 0 0; color: #aab4c8; font-size: 15px; max-width: 28ch; }
-  form { display: flex; flex-direction: column; gap: 18px; }
-  .field > span, fieldset legend { display: block; font-size: 14px; font-weight: 500; color: #cfd6e6; margin-bottom: 6px; padding: 0; }
-  fieldset { border: 0; padding: 0; margin: 0; }
-  input[type=text], input[type=date], input[type=number], input[type=password] {
-    width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #34456b; background: var(--ink-2); color: #fff; font: inherit;
+  /* ---------- hero ---------- */
+  .hero { position:relative; overflow:hidden; background:var(--ink); color:#fff; padding:clamp(48px,8vw,96px) 0 clamp(56px,8vw,104px); }
+  .glow { position:absolute; border-radius:50%; filter:blur(90px); pointer-events:none; }
+  .g1 { width:520px; height:520px; background:#2f6bff; top:-190px; right:-120px; opacity:.5; animation:drift 26s ease-in-out infinite alternate; }
+  .g2 { width:420px; height:420px; background:#17a3a3; bottom:-210px; left:-120px; opacity:.26; animation:drift 32s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform:translate(60px,40px) scale(1.12); } }
+  .hero-in { position:relative; display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(32px,5vw,72px); align-items:center; }
+  .tag { display:inline-block; padding:6px 14px; border:1px solid var(--ink-line); border-radius:999px; color:#b9c9da; font-size:14px; margin:0 0 22px; }
+  h1 { font-weight:600; font-size:clamp(38px,5.6vw,68px); line-height:1.04; letter-spacing:-.03em; margin:0 0 22px; max-width:16ch; }
+  .lead { font-size:clamp(17px,1.6vw,20px); color:#b9c9da; max-width:50ch; margin:0 0 30px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; }
+  .go { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; border:1px solid var(--accent); border-radius:10px; padding:13px 22px; font:inherit; font-weight:600; cursor:pointer; transition:background .2s, transform .2s; }
+  .go:hover { background:var(--accent-dark); transform:translateY(-1px); }
+  .go.alt { background:transparent; border-color:var(--ink-line); color:#e8eef5; }
+  .go.alt:hover { background:var(--ink-2); }
+  .fine { margin:26px 0 0; color:#8399ae; font-size:14px; max-width:52ch; }
+
+  /* the animated brief (the one orchestrated moment) */
+  .sheet { position:relative; max-width:480px; width:100%; margin-left:auto; }
+  .rail { list-style:none; display:flex; justify-content:space-between; gap:6px; margin:0 0 16px; padding:0; }
+  .rail li { flex:1; display:flex; align-items:center; gap:7px; font-size:13px; color:#7f93a8; transition:color .4s; }
+  .rail li::before { content:""; flex:none; width:10px; height:10px; border-radius:50%; background:var(--ink-line); transition:background .4s, box-shadow .4s; }
+  .sheet.on1 .r1, .sheet.on2 .r2, .sheet.on3 .r3, .sheet.on4 .r4, .sheet.on5 .r5 { color:#e4ecf4; }
+  .sheet.on1 .r1::before, .sheet.on2 .r2::before, .sheet.on3 .r3::before, .sheet.on4 .r4::before, .sheet.on5 .r5::before { background:var(--mark); box-shadow:0 0 0 4px rgba(255,216,74,.22); }
+  .sheet-card { background:#fff; color:var(--text); border-radius:18px; padding:24px 24px 26px; box-shadow:0 36px 70px -24px rgba(0,0,0,.6); transform:rotate(-1.4deg); transition:opacity .6s; }
+  .sheet.out .sheet-card { opacity:0; }
+  .sc-head h3 { margin:0 0 10px; font-size:26px; font-weight:600; letter-spacing:-.02em; }
+  .chips-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+  .chip-s { font-size:13px; background:var(--paper); border-radius:6px; padding:3px 10px; }
+  .s { margin:12px 0 0; font-family:var(--serif); font-size:18px; line-height:1.55; opacity:0; transform:translateY(8px); transition:opacity .5s, transform .5s; }
+  .sheet.on2 .s1, .sheet.on3 .s2, .sheet.on4 .s3 { opacity:1; transform:none; }
+  .hl { background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 88% / 0% 78%; transition:background-size .8s ease; }
+  .sheet.on5 .hl { background-size:100% 78%; }
+  .flag { margin-top:14px; background:var(--mark-bg); color:var(--mark-ink); border:1px solid #e6c64d; border-radius:8px; padding:9px 12px; font-size:14px; opacity:0; transform:scale(.96); transition:opacity .4s, transform .4s; }
+  .sheet.on5 .flag { opacity:1; transform:none; }
+  .stamp { display:inline-block; margin-top:16px; border:2px solid var(--green); color:var(--green); background:#fff; border-radius:8px; padding:6px 12px; font-weight:700; font-size:14px; opacity:0; transform:rotate(-9deg) scale(1.7); transition:opacity .3s, transform .4s cubic-bezier(.2,1.5,.4,1); }
+  .sheet.on6 .stamp { opacity:1; transform:rotate(-3deg) scale(1); }
+
+  /* ---------- sections ---------- */
+  section.block { padding:clamp(56px,8vw,96px) 0; }
+  h2 { font-weight:600; font-size:clamp(28px,3.6vw,44px); letter-spacing:-.025em; line-height:1.1; margin:0 0 14px; max-width:20ch; }
+  .sub { color:var(--muted); font-size:18px; max-width:58ch; margin:0 0 44px; }
+
+  .steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,1fr); gap:22px; counter-reset:s; position:relative; }
+  .steps::before, .steps::after { content:""; position:absolute; top:18px; left:19px; height:2px; }
+  .steps::before { right:19px; background:var(--line); }
+  .steps::after { width:0; background:var(--accent); transition:width 1.8s ease; }
+  .steps.in::after { width:calc(100% - 38px); }
+  .steps li { position:relative; padding-top:54px; counter-increment:s; }
+  .steps li::before { content:counter(s); position:absolute; top:0; left:0; z-index:1; width:38px; height:38px; border-radius:50%; background:var(--surface); border:2px solid var(--line); display:grid; place-items:center; font-weight:600; transition:border-color .4s, color .4s, background .4s; }
+  .steps.in li::before { border-color:var(--accent); color:var(--accent); }
+  .steps.in li:nth-child(2)::before { transition-delay:.35s; } .steps.in li:nth-child(3)::before { transition-delay:.7s; }
+  .steps.in li:nth-child(4)::before { transition-delay:1.05s; } .steps.in li:nth-child(5)::before { transition-delay:1.4s; }
+  .steps.in li:last-child::before { background:var(--mark-bg); border-color:#d9b52c; color:var(--mark-ink); }
+  .steps h3 { margin:0 0 6px; font-size:19px; font-weight:600; letter-spacing:-.01em; }
+  .steps p { margin:0; color:var(--muted); font-size:15px; max-width:30ch; }
+
+  .why { display:grid; grid-template-columns:1fr 1.15fr; gap:clamp(28px,5vw,80px); align-items:start; }
+  .why h2 { max-width:14ch; font-size:clamp(30px,4vw,50px); }
+  .why-list > div { padding:22px 0; border-top:1px solid var(--line); }
+  .why-list > div:last-child { border-bottom:1px solid var(--line); }
+  .why-list h3 { margin:0 0 6px; font-size:20px; font-weight:600; letter-spacing:-.01em; }
+  .why-list p { margin:0; color:var(--muted); max-width:56ch; }
+
+  /* ---------- workspace ---------- */
+  .work { display:grid; grid-template-columns:380px 1fr; border-radius:20px; overflow:hidden; background:var(--surface); border:1px solid var(--line); box-shadow:0 34px 70px -34px rgba(15,31,46,.4); }
+  .panel { background:var(--ink); color:#e6edf5; padding:30px 26px; display:flex; flex-direction:column; gap:22px; }
+  .panel h3 { margin:0; font-size:26px; font-weight:600; color:#fff; letter-spacing:-.02em; }
+  .panel .hint-dark { margin:8px 0 0; color:#9fb3c7; font-size:14px; }
+  form { display:flex; flex-direction:column; gap:18px; }
+  .field > span, fieldset legend { display:block; font-size:14px; font-weight:500; color:#cfd9e6; margin-bottom:6px; padding:0; }
+  fieldset { border:0; padding:0; margin:0; }
+  input[type=text], input[type=date], input[type=number], input[type=password] { width:100%; padding:11px 12px; border-radius:8px; border:1px solid var(--ink-line); background:var(--ink-2); color:#fff; font:inherit; }
+  input[type=date] { color-scheme:dark; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { position:relative; }
+  .chip input { position:absolute; opacity:0; inset:0; cursor:pointer; }
+  .chip span { display:inline-block; padding:8px 14px; border-radius:999px; border:1px solid var(--ink-line); color:#cfd9e6; font-size:14px; transition:background .2s, color .2s; }
+  .chip:has(input:checked) span { background:#fff; color:var(--ink); border-color:#fff; font-weight:600; }
+  .chip:has(input:focus-visible) span { outline:3px solid #8fa8ff; outline-offset:2px; }
+  .primary { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:13px 18px; font:inherit; font-weight:600; cursor:pointer; transition:background .2s; }
+  .primary:hover { background:var(--accent-dark); }
+  .primary:disabled { opacity:.55; cursor:not-allowed; }
+  .form-error { color:#ffb4ab; font-size:14px; min-height:1.2em; margin:0; }
+  .ghost { width:100%; background:transparent; color:#cfd9e6; border:1px solid var(--ink-line); border-radius:8px; padding:11px 16px; font:inherit; font-weight:500; cursor:pointer; transition:background .2s; }
+  .ghost:hover { background:var(--ink-2); color:#fff; }
+  .desk { padding:30px clamp(18px,3vw,36px) 36px; min-width:0; }
+  .desk-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:22px; }
+  .desk-title { margin:0; font-size:26px; font-weight:600; letter-spacing:-.02em; }
+  .meta-line { color:var(--muted); font-size:14px; }
+
+  .pill { display:inline-block; padding:3px 12px; border-radius:999px; font-size:13px; font-weight:600; background:#e7eaf1; color:var(--muted); }
+  .pill.running, .pill.queued { background:#e1e9ff; color:var(--accent-dark); }
+  .pill.awaiting_review, .pill.needs_human_review { background:var(--mark-bg); color:var(--mark-ink); }
+  .pill.completed, .pill.approved { background:var(--green-bg); color:var(--green); }
+  .pill.failed, .pill.rejected { background:var(--red-bg); color:var(--red); }
+
+  .tracker { list-style:none; display:grid; grid-template-columns:repeat(5,1fr); margin:0 0 8px; padding:0; counter-reset:step; }
+  .tracker li { position:relative; padding-top:30px; font-size:14px; color:var(--muted); counter-increment:step; }
+  .tracker li::before { content:counter(step); position:absolute; top:0; left:0; width:22px; height:22px; border-radius:50%; background:#e7eaf1; color:var(--muted); font-size:12px; font-weight:600; display:grid; place-items:center; z-index:1; }
+  .tracker li::after { content:""; position:absolute; top:10px; left:26px; right:4px; height:2px; background:var(--line); }
+  .tracker li:last-child::after { display:none; }
+  .tracker li.done { color:var(--text); }
+  .tracker li.done::before { content:"\2713"; background:var(--green); color:#fff; }
+  .tracker li.done::after { background:var(--green); }
+  .tracker li.active { color:var(--text); font-weight:600; }
+  .tracker li.active::before { background:var(--accent); color:#fff; animation:pulse 1.6s ease-in-out infinite; }
+  .tracker li.failed::before { content:"!"; background:var(--red); color:#fff; }
+  @keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(47,107,255,.45); } 50% { box-shadow:0 0 0 7px rgba(47,107,255,0); } }
+  .status-line { color:var(--muted); font-size:14px; margin:0 0 22px; min-height:1.4em; }
+  .banner { background:var(--red-bg); color:var(--red); border-radius:10px; padding:12px 14px; margin-bottom:16px; font-weight:500; }
+  .empty { background:var(--paper); border:1px dashed #b9c3ce; border-radius:14px; padding:28px; }
+  .empty h3 { margin:0 0 8px; font-size:22px; font-weight:600; }
+  .empty p { margin:0 0 8px; color:var(--muted); max-width:58ch; }
+
+  .brief { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:18px; }
+  .brief-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .brief h3 { font-size:24px; margin:0; font-weight:600; letter-spacing:-.02em; }
+  .brief .site { font-size:14px; color:var(--accent-dark); text-decoration:none; word-break:break-all; }
+  .brief .site:hover { text-decoration:underline; }
+  .facts { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 14px; }
+  .fact { font-size:13px; background:var(--paper); border-radius:6px; padding:4px 10px; }
+  textarea { width:100%; min-height:128px; resize:vertical; border:1px solid var(--line); border-radius:10px; padding:14px 16px; font-family:var(--serif); font-size:18px; line-height:1.55; color:var(--text); background:#fcfcfd; }
+  textarea:disabled { background:transparent; border-color:transparent; padding-left:0; resize:none; }
+  .hint { font-size:13px; color:var(--muted); margin:6px 0 0; }
+  .actions { display:flex; gap:10px; margin-top:14px; }
+  .btn { border-radius:8px; padding:10px 18px; font:inherit; font-weight:600; cursor:pointer; border:1px solid transparent; }
+  .btn.approve { background:var(--green); color:#fff; } .btn.approve:hover { background:#125f3b; }
+  .btn.reject { background:transparent; color:var(--red); border-color:#e3b4ae; } .btn.reject:hover { background:var(--red-bg); }
+  .btn.plain { background:var(--surface); color:var(--text); border-color:var(--line); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .review { border-radius:10px; padding:12px 16px; margin:0 0 12px; font-size:14px; }
+  .review strong { display:block; margin-bottom:2px; }
+  .review ul { margin:8px 0 0; padding-left:18px; } .review li { margin-bottom:6px; }
+  .review.flag { background:var(--mark-bg); color:var(--mark-ink); border:1px solid #e6c64d; }
+  .review.clear { background:var(--green-bg); color:var(--green); }
+  .review.muted { background:#eceff4; color:var(--muted); }
+  .skipped { background:var(--mark-bg); color:var(--mark-ink); border-radius:10px; padding:12px 16px; margin-bottom:18px; font-size:14px; }
+  .skipped p { margin:0; }
+
+  .report { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:30px clamp(20px,4vw,40px); margin-top:26px; }
+  .report h2 { font-size:32px; margin:0 0 4px; max-width:none; }
+  .report .summary { color:var(--muted); margin:0 0 22px; }
+  .report article { border-top:1px solid var(--line); padding:18px 0 4px; }
+  .report article h3 { font-size:22px; margin:0 0 2px; font-weight:600; }
+  .report article p.body { font-family:var(--serif); font-size:18px; line-height:1.6; margin:8px 0 12px; max-width:70ch; }
+  .report article .meta { font-size:13px; color:var(--muted); margin:0; }
+  .report .actions { margin-top:20px; }
+  .econ { background:var(--paper); border-radius:12px; padding:18px 20px; margin:0 0 22px; }
+  .econ h3 { font-size:20px; margin:0 0 12px; font-weight:600; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .stat { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .stat .label { font-size:13px; color:var(--muted); }
+  .stat .value { font-size:26px; font-weight:600; line-height:1.2; margin:2px 0; letter-spacing:-.02em; }
+  .stat .sub { font-size:12px; color:var(--muted); margin:0; max-width:none; }
+  .econ .note { font-size:13px; color:var(--muted); margin:12px 0 0; }
+
+  footer { background:var(--ink); color:#8399ae; padding:30px 0; font-size:14px; }
+  footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+
+  @media (max-width:980px) {
+    .hero-in, .why, .work { grid-template-columns:1fr; }
+    .sheet { margin:8px auto 0; }
+    .steps { grid-template-columns:1fr; gap:26px; }
+    .steps::before, .steps::after { display:none; }
+    .steps li { padding:0 0 0 54px; min-height:40px; }
+    .tracker { grid-template-columns:1fr; gap:10px; }
+    .tracker li { padding:0 0 0 34px; min-height:24px; }
+    .tracker li::after { display:none; }
+    .nav-links a:not(.nav-cta), .nav-links button.link { display:none; }
   }
-  input[type=date] { color-scheme: dark; }
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { position: relative; }
-  .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .chip span { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1px solid #34456b; color: #cfd6e6; font-size: 14px; background: transparent; }
-  .chip:has(input:checked) span { background: #fff; color: var(--ink); border-color: #fff; font-weight: 600; }
-  .chip:has(input:focus-visible) span { outline: 3px solid #8fa8ff; outline-offset: 2px; }
-  .primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 13px 18px; font: inherit; font-weight: 600; cursor: pointer; }
-  .primary:hover { background: var(--accent-dark); }
-  .primary:disabled { opacity: .55; cursor: not-allowed; }
-  .form-error { color: #ffb4ab; font-size: 14px; min-height: 1.2em; margin: 0; }
-  .ghost { width: 100%; background: transparent; color: #cfd6e6; border: 1px solid #34456b; border-radius: 8px; padding: 11px 16px; font: inherit; font-weight: 500; cursor: pointer; }
-  .ghost:hover { background: var(--ink-2); color: #fff; }
-  .credits { margin-top: auto; font-size: 13px; color: #8996b3; }
-
-  /* ---------- desk ---------- */
-  main { padding: 36px clamp(20px, 4vw, 56px) 80px; max-width: 980px; width: 100%; }
-  .desk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-  h2.desk-title { font-family: var(--serif); font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
-  .pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #e7eaf1; color: var(--muted); }
-  .pill.running, .pill.queued { background: #e4eaff; color: var(--accent-dark); }
-  .pill.awaiting_review, .pill.needs_human_review { background: var(--amber-bg); color: var(--amber); }
-  .pill.completed, .pill.approved { background: var(--green-bg); color: var(--green); }
-  .pill.failed, .pill.rejected { background: var(--red-bg); color: var(--red); }
-
-  .tracker { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 0 0 8px; padding: 0; counter-reset: step; }
-  .tracker li { position: relative; padding-top: 28px; font-size: 14px; color: var(--muted); counter-increment: step; }
-  .tracker li::before { content: counter(step); position: absolute; top: 0; left: 0; width: 22px; height: 22px; border-radius: 50%; background: #e7eaf1; color: var(--muted); font-size: 12px; font-weight: 600; display: grid; place-items: center; z-index: 1; }
-  .tracker li::after { content: ""; position: absolute; top: 10px; left: 26px; right: 4px; height: 2px; background: var(--line); }
-  .tracker li:last-child::after { display: none; }
-  .tracker li.done { color: var(--text); }
-  .tracker li.done::before { content: "\2713"; background: var(--green); color: #fff; }
-  .tracker li.done::after { background: var(--green); }
-  .tracker li.active { color: var(--text); font-weight: 600; }
-  .tracker li.active::before { background: var(--accent); color: #fff; animation: pulse 1.6s ease-in-out infinite; }
-  .tracker li.failed::before { content: "!"; background: var(--red); color: #fff; }
-  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(47,91,234,.45); } 50% { box-shadow: 0 0 0 7px rgba(47,91,234,0); } }
-
-  .status-line { color: var(--muted); font-size: 14px; margin: 0 0 24px; min-height: 1.4em; }
-  .banner { background: var(--red-bg); color: var(--red); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-weight: 500; }
-
-  .empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; padding: 32px; }
-  .empty h3 { font-family: var(--serif); font-size: 24px; margin: 0 0 10px; font-weight: 600; }
-  .empty p { margin: 0 0 8px; color: var(--muted); max-width: 60ch; }
-
-  .brief { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; }
-  .brief-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .brief h3 { font-family: var(--serif); font-size: 26px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
-  .brief .site { font-size: 14px; color: var(--accent-dark); text-decoration: none; word-break: break-all; }
-  .brief .site:hover { text-decoration: underline; }
-  .facts { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 14px; }
-  .fact { font-size: 13px; background: var(--paper); border-radius: 6px; padding: 4px 10px; color: var(--text); }
-  textarea { width: 100%; min-height: 128px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-family: var(--serif); font-size: 18px; line-height: 1.55; color: var(--text); background: #fcfcfd; }
-  textarea:disabled { background: transparent; border-color: transparent; padding-left: 0; resize: none; }
-  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-  .actions { display: flex; gap: 10px; margin-top: 14px; }
-  .btn { border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
-  .btn.approve { background: var(--green); color: #fff; }
-  .btn.approve:hover { background: #155a38; }
-  .btn.reject { background: transparent; color: var(--red); border-color: #e3b4ae; }
-  .btn.reject:hover { background: var(--red-bg); }
-  .btn.plain { background: var(--surface); color: var(--text); border-color: var(--line); }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-
-  .skipped { background: var(--amber-bg); color: var(--amber); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px; }
-  .skipped p { margin: 0; }
-
-  .review { border-radius: 10px; padding: 12px 16px; margin: 0 0 12px; font-size: 14px; }
-  .review strong { display: block; margin-bottom: 2px; }
-  .review ul { margin: 8px 0 0; padding-left: 18px; }
-  .review li { margin-bottom: 6px; }
-  .review.flag { background: var(--amber-bg); color: #6b3d05; border: 1px solid #ecc88a; }
-  .review.clear { background: var(--green-bg); color: var(--green); }
-  .review.muted { background: #eceff4; color: var(--muted); }
-
-  .report { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 32px clamp(20px, 4vw, 44px); margin-top: 28px; }
-  .report h2 { font-family: var(--serif); font-size: 32px; margin: 0 0 4px; font-weight: 600; }
-  .report .summary { color: var(--muted); margin: 0 0 22px; }
-  .report article { border-top: 1px solid var(--line); padding: 18px 0 4px; }
-  .report article h3 { font-family: var(--serif); font-size: 22px; margin: 0 0 2px; font-weight: 600; }
-  .report article p.body { font-family: var(--serif); font-size: 18px; line-height: 1.6; margin: 8px 0 12px; max-width: 70ch; }
-  .report article .meta { font-size: 13px; color: var(--muted); margin: 0; }
-  .report .actions { margin-top: 20px; }
-
-  .econ { background: var(--paper); border-radius: 12px; padding: 18px 20px; margin: 0 0 22px; }
-  .econ h3 { font-family: var(--serif); font-size: 20px; margin: 0 0 12px; font-weight: 600; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
-  .stat .label { font-size: 13px; color: var(--muted); }
-  .stat .value { font-family: var(--serif); font-size: 26px; font-weight: 600; line-height: 1.2; margin: 2px 0; }
-  .stat .sub { font-size: 12px; color: var(--muted); }
-  .econ .note { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
-  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-
-  @media (max-width: 900px) {
-    .layout { grid-template-columns: 1fr; }
-    aside { position: static; height: auto; }
-    .tracker { grid-template-columns: 1fr; gap: 10px; }
-    .tracker li { padding: 0 0 0 34px; min-height: 24px; }
-    .tracker li::after { display: none; }
+  @media (max-width:760px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto; }
+    .glow, .tracker li.active::before { animation:none; }
+    .steps::after, .steps li::before, .s, .hl, .flag, .stamp { transition:none; }
   }
-  @media (prefers-reduced-motion: reduce) { .tracker li.active::before { animation: none; } }
   @media print {
-    #bg, aside, .tracker, .status-line, #briefs, .desk-head, .report .actions, .empty { display: none !important; }
-    body { background: #fff; }
-    .layout { display: block; }
-    main { padding: 0; max-width: none; }
-    .report { border: 0; margin: 0; padding: 0; }
+    #bg, .nav, .hero, #how, .why-block, .panel, .tracker, .status-line, #briefs, .desk-head, .report .actions, .empty, #errorBox, .work-intro, footer { display:none !important; }
+    body { background:#fff; }
+    .work { display:block; border:0; box-shadow:none; }
+    .desk { padding:0; }
+    .report { border:0; margin:0; padding:0; }
   }
 </style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<div class="layout">
+<div class="page">
 
-  <aside>
-    <div>
-      <h1 class="brand">Startup Scout</h1>
-      <p class="pitch">Funding research, checked by a person before it reaches you.</p>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="Startup Scout, back to the top">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="5" y1="19" x2="13" y2="7" stroke="#6f8fb3" stroke-width="2"/><line x1="13" y1="7" x2="21" y2="17" stroke="#6f8fb3" stroke-width="2"/><line x1="5" y1="19" x2="21" y2="17" stroke="#6f8fb3" stroke-width="2"/><circle cx="5" cy="19" r="3.5" fill="#2f6bff"/><circle cx="21" cy="17" r="3.5" fill="#2f6bff"/><circle cx="13" cy="7" r="4.5" fill="#ffd84a"/></svg>
+      Startup Scout
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#how">How it works</a>
+      <button type="button" class="link" id="navExample">Example report</button>
+      <a class="nav-cta" href="#try">Start research</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="tag">Homingo Hack Days, Agents track: the full-stack AI firm</p>
+      <h1>Funding research, finished and checked by a person.</h1>
+      <p class="lead">Startup Scout finds recently funded startups, reads their websites, writes a short brief for each and fact-checks every claim. Nothing reaches your report until you approve it.</p>
+      <div class="cta">
+        <a class="go" href="#try">Start research</a>
+        <button type="button" class="go alt" id="heroExample">See a finished example</button>
+      </div>
+      <p class="fine">Company data from Crustdata. Websites read with Olostep. Drafts and fact-checks by Gemini.</p>
     </div>
 
-    <form id="jobForm" novalidate>
-      <label class="field"><span>Your name or company</span>
-        <input type="text" id="customer" value="Demo Customer" autocomplete="organization">
-      </label>
-
-      <fieldset>
-        <legend>Funding stages to cover</legend>
-        <div class="chips">
-          <label class="chip"><input type="checkbox" value="seed" checked><span>Seed</span></label>
-          <label class="chip"><input type="checkbox" value="series_a" checked><span>Series A</span></label>
-          <label class="chip"><input type="checkbox" value="series_b" checked><span>Series B</span></label>
-        </div>
-      </fieldset>
-
-      <label class="field"><span>Funded since</span>
-        <input type="date" id="since" value="2026-09-01">
-      </label>
-
-      <label class="field"><span>How many startups (1 to 10)</span>
-        <input type="number" id="limit" value="3" min="1" max="10">
-      </label>
-
-      <label class="field"><span>Access code</span>
-        <input type="password" id="code" placeholder="Needed on the live site" autocomplete="off">
-      </label>
-
-      <button type="submit" class="primary" id="startBtn">Start research</button>
-      <p class="form-error" id="formError" role="alert"></p>
-    </form>
-
-    <div>
-      <button type="button" class="ghost" id="exampleBtn">See a finished example report</button>
-      <p class="form-error" id="exampleError" role="alert"></p>
+    <div class="sheet" aria-hidden="true">
+      <ol class="rail"><li class="r1">Find</li><li class="r2">Check</li><li class="r3">Read</li><li class="r4">Draft</li><li class="r5">Review</li></ol>
+      <div class="sheet-card">
+        <div class="sc-head"><h3>Eight Knot Inc.</h3></div>
+        <div class="chips-row"><span class="chip-s">Series A</span><span class="chip-s">$1.1M raised</span><span class="chip-s">13 people</span></div>
+        <p class="s s1">Eight Knot Inc. develops an autonomous navigation platform for retrofitting small vessels.</p>
+        <p class="s s2">The company is at the Series A stage, with a last round of $1,067,097 on 2026-11-25.</p>
+        <p class="s s3">Its website states <mark class="hl">approximately JPY 1.43 billion</mark> in total funding.</p>
+        <div class="flag">Check before approving: the website total differs from the company record.</div>
+        <div class="stamp">Approved by a person after review</div>
+      </div>
     </div>
+  </div>
+</section>
 
-    <p class="credits">Company data from Crustdata. Websites read with Olostep. Briefs drafted by Gemini.</p>
-  </aside>
-
-  <main>
-    <div class="desk-head">
-      <h2 class="desk-title">Research desk</h2>
-      <span id="jobMeta" class="status-line" style="margin:0"></span>
-    </div>
-
-    <ol class="tracker" id="tracker" aria-label="Research progress">
-      <li>Find startups</li>
-      <li>Check the data</li>
-      <li>Read websites</li>
-      <li>Draft briefs</li>
-      <li>Your review</li>
+<section class="block" id="how">
+  <div class="wrap">
+    <h2>How a job runs</h2>
+    <p class="sub">One request goes in. Five stages later, a report comes out, and a person decides what is in it.</p>
+    <ol class="steps">
+      <li><h3>Find startups</h3><p>Crustdata returns recently funded companies for the stages and dates you choose.</p></li>
+      <li><h3>Check the data</h3><p>Records with no website or a future funding date are left out, and you see why.</p></li>
+      <li><h3>Read websites</h3><p>Olostep reads each company's own site, so briefs use current detail.</p></li>
+      <li><h3>Draft and fact-check</h3><p>One AI pass writes the brief. A second pass flags claims the sources do not support.</p></li>
+      <li><h3>Your review</h3><p>You edit, approve or reject each brief. Only approved briefs reach the report.</p></li>
     </ol>
-    <p class="status-line" id="statusLine" aria-live="polite"></p>
-    <div id="errorBox"></div>
+  </div>
+</section>
 
-    <section class="empty" id="emptyState">
-      <h3>Your briefs will appear here</h3>
-      <p>Choose the funding stages and a start date, then press Start research.</p>
-      <p>The agents find recently funded startups, check each record, read the company website and draft a short brief. Nothing is delivered until you approve it.</p>
-    </section>
+<section class="block why-block">
+  <div class="wrap why">
+    <h2>People only on the decisions that need judgment.</h2>
+    <div class="why-list">
+      <div><h3>One request, one report</h3><p>You choose the funding stages, the dates and how many startups. You receive a finished report, not a chat to keep prompting.</p></div>
+      <div><h3>Every claim gets a second look</h3><p>A separate AI pass checks each brief against the company record and the website, and highlights what it cannot support.</p></div>
+      <div><h3>Costs you can read</h3><p>Each report shows what the job cost to produce next to what a human analyst would have needed for the same companies.</p></div>
+    </div>
+  </div>
+</section>
 
-    <section id="briefs"></section>
-    <section id="report"></section>
-  </main>
+<section class="block" id="try">
+  <div class="wrap">
+    <div class="work-intro">
+      <h2>Start a research job</h2>
+      <p class="sub">Choose the funding stages and a start date. A job with three startups takes about a minute.</p>
+    </div>
+    <div class="work">
+      <div class="panel">
+        <div>
+          <h3>Your request</h3>
+          <p class="hint-dark">The access code is shared in the submission notes. Without it, you can still open the example report.</p>
+        </div>
+        <form id="jobForm" novalidate>
+          <label class="field"><span>Your name or company</span>
+            <input type="text" id="customer" value="Demo Customer" autocomplete="organization">
+          </label>
+          <fieldset>
+            <legend>Funding stages to cover</legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" value="seed" checked><span>Seed</span></label>
+              <label class="chip"><input type="checkbox" value="series_a" checked><span>Series A</span></label>
+              <label class="chip"><input type="checkbox" value="series_b" checked><span>Series B</span></label>
+            </div>
+          </fieldset>
+          <label class="field"><span>Funded since</span>
+            <input type="date" id="since" value="2026-09-01">
+          </label>
+          <label class="field"><span>How many startups (1 to 10)</span>
+            <input type="number" id="limit" value="3" min="1" max="10">
+          </label>
+          <label class="field"><span>Access code</span>
+            <input type="password" id="code" placeholder="Needed on the live site" autocomplete="off">
+          </label>
+          <button type="submit" class="primary" id="startBtn">Start research</button>
+          <p class="form-error" id="formError" role="alert"></p>
+        </form>
+        <div>
+          <button type="button" class="ghost" id="exampleBtn">See a finished example report</button>
+          <p class="form-error" id="exampleError" role="alert"></p>
+        </div>
+      </div>
 
+      <div class="desk">
+        <div class="desk-head">
+          <h3 class="desk-title">Research desk</h3>
+          <span id="jobMeta" class="meta-line"></span>
+        </div>
+        <ol class="tracker" id="tracker" aria-label="Research progress">
+          <li>Find startups</li><li>Check the data</li><li>Read websites</li><li>Draft briefs</li><li>Your review</li>
+        </ol>
+        <p class="status-line" id="statusLine" aria-live="polite"></p>
+        <div id="errorBox"></div>
+        <section class="empty" id="emptyState">
+          <h3>Your briefs will appear here</h3>
+          <p>Choose the funding stages and a start date, then press Start research.</p>
+          <p>The agents find recently funded startups, check each record, read the company website and draft a short brief. Nothing is delivered until you approve it.</p>
+        </section>
+        <section id="briefs"></section>
+        <section id="report"></section>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Startup Scout is a hackathon prototype.</span>
+    <span>Prices and the analyst rate shown in reports are stated assumptions.</span>
+  </div>
+</footer>
 </div>
 
 <script>
@@ -666,6 +803,47 @@ try {
   const saved = localStorage.getItem("scoutJobId");
   if (saved) { jobId = saved; poll().catch(() => {}); }
 } catch (_) {}
+
+
+/* ---------- landing page behaviour ---------- */
+(function () {
+  const goExample = () => {
+    showExample();
+    $("try").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("heroExample").addEventListener("click", goExample);
+  $("navExample").addEventListener("click", goExample);
+
+  // The line through "How a job runs" draws itself once, when it scrolls into view.
+  const steps = document.querySelector(".steps");
+  if (steps) {
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { steps.classList.add("in"); io.disconnect(); }
+      }, { threshold: 0.35 });
+      io.observe(steps);
+    } else {
+      steps.classList.add("in");
+    }
+  }
+
+  // The hero brief writes itself, gets flagged, then gets approved, in a loop.
+  const sheet = document.querySelector(".sheet");
+  if (sheet) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let n = 0;
+    const apply = () => {
+      if (n >= 9) { sheet.className = "sheet out"; return; }
+      let c = "sheet";
+      for (let i = 1; i <= Math.min(n, 6); i++) c += " on" + i;
+      sheet.className = c;
+    };
+    if (reduce) { n = 6; apply(); }
+    else {
+      setInterval(() => { if (document.hidden) return; n = (n + 1) % 11; apply(); }, 1500);
+    }
+  }
+})();
 </script>
 </body>
 </html>
