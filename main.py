@@ -67,8 +67,8 @@ def process_company(c):
         site_text = scrape_site(domain, usage)
         brief = write_brief(c, site_text, usage)
         if not brief:
-            detail = pipeline.LAST_ERROR["text"][:160]
-            return {"skipped": {"name": name, "reason": "no brief was written, the AI service did not answer (" + detail + ")"},
+            print("   no brief for", name, "-", pipeline.LAST_ERROR["text"][:300])
+            return {"skipped": {"name": name, "reason": "no brief was written because the AI service did not answer (run the job again in a minute)"},
                     "usage": usage}
         review = review_brief(c, site_text, brief, usage)
         return {
