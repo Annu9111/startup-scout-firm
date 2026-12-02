@@ -2,21 +2,31 @@
 
 **An AI research firm that delivers finished, fact-checked funding research. A person approves every brief before it ships.**
 
-### Live demo: https://startup-scout-firm.onrender.com
-### Access Code: scout-nov26
-- **Fastest way to see it:** open the link and click **See a finished example report**. No code needed, no credits spent.
-- **To run a new job:** you need an access code, which is given here scout-nov26. Every job spends paid API credits, so the code and a daily job limit protect them.
-- **Free hosting note:** the site sleeps when nobody is using it, so the first load can take about a minute.
+[![Live demo](https://img.shields.io/badge/demo-live-2f6bff)](https://startup-scout-firm.onrender.com)
+![Python](https://img.shields.io/badge/python-3.11%2B-3776ab)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688)
+![Hackathon](https://img.shields.io/badge/Homingo%20Hack%20Days-Agents%20track-ffd84a)
+
+![Startup Scout: a brief writes itself, gets flagged, then approved by a person](docs/hero.png)
+
+## Try it live
+
+| | |
+| --- | --- |
+| **Live demo** | https://startup-scout-firm.onrender.com |
+| **Access code** | `scout-nov26` |
+
+1. Open the live demo.
+2. **No code needed:** click **See a finished example report** to see a real report with its fact-check results and business panel.
+3. **To run your own job:** type the access code above into the **Access code** box, choose the funding stages and a start date, and press **Start research**. A job with 1 to 3 startups takes about a minute. Then edit, approve or reject each brief to get the final report.
+
+Please keep jobs small (1 to 3 startups). Every job spends paid API credits, so the site has a small daily limit on new jobs. If it says the limit is reached, or the AI service is busy, use the example report or try again later.
+
+**Free hosting note:** the site sleeps when nobody is using it, so the first load can take about a minute.
 
 Built for **Homingo Hack Days 2026**, **Agents track**, problem statement **A2: The full-stack AI firm**.
 
-<!-- Add screenshots here after you save them in a docs/ folder:
-![The hero and the writing brief](docs/hero.png)
-![A brief with a flagged claim](docs/flagged-claim.png)
-![The final report and business panel](docs/report.png)
--->
-
-<!-- Add your demo video link here:
+<!-- Add your demo video link here when it is ready:
 **Demo video (2 to 3 minutes):** https://...
 -->
 
@@ -35,6 +45,16 @@ Startup Scout does the whole job as a firm would. You choose the funding stages,
 5. fact-check that brief with a second, separate AI pass.
 
 You then review every brief. You can edit it, approve it or reject it. Only approved briefs reach your report, and the report shows what the job cost to produce next to what a human analyst would have needed.
+
+## See it in action
+
+**A brief with a flagged claim.** The fact-checker highlights what the sources do not support, and approving a flagged brief needs a second confirmation.
+
+![A brief with a flagged claim and the approve check](docs/flagged-claim.png)
+
+**The final report.** Only approved briefs are included, with the cost and time panel above them.
+
+![The final report with the business panel](docs/report.png)
 
 ## Why this answers problem statement A2
 
@@ -99,7 +119,19 @@ Each report ends with a panel that shows what the job cost and what it replaced.
 | Gemini cost | Tokens used by each job | Measured tokens, with an estimated price per token |
 | Crustdata and Olostep cost | Per company and per page read | Measured counts, with estimated unit prices |
 
-In our test runs, a three-startup job cost about **$0.73** to produce under these estimates, against about **$30** for an analyst doing the same three companies. All assumptions live in `business.py` and are shown on the page, so they can be changed.
+**Observed in test runs:** a three-startup job took about 37 seconds to 1.5 minutes of agent time and cost about **$0.73** to produce under these estimates, against about **$30** for an analyst doing the same three companies. All assumptions live in `business.py` and are shown on the page, so they can be changed.
+
+## Engineering notes
+
+Decisions and problems solved while building it:
+
+- **Two separate AI passes.** One call writes the brief and a second call checks it against the sources. The first version of the checker flagged vague words like "innovative", which was noise, so its prompt now targets specific, checkable claims only.
+- **A currency bug caught by the reviewer.** The writer once invented a dollar conversion from a yen amount. The writer is now told never to convert currencies, and the checker flags amounts that conflict between the website and the company record.
+- **Speed.** A sequential job took over 3 minutes for two companies. Researching companies in parallel with a thread pool, and turning off model "thinking" for short briefs, brought a three-company job to under 1.5 minutes.
+- **Safe parallelism.** Worker threads never write to the job record. They return results, and the main thread merges them in order, so there are no race conditions.
+- **Bad source data.** The newest records from the data provider often had no website or an impossible date. The app fetches three times more candidates than needed and skips the bad ones, so a request for three startups still returns three.
+- **Rate limits.** The AI provider's free tier limits requests. Calls are retried with longer waits, parallel work is capped, and a company that still cannot get a brief is shown as "left out" with a reason, not as an empty card.
+- **Measured costs.** Each worker counts its own page reads and AI tokens, and the totals are merged into the report's cost panel.
 
 ## Safety and reliability choices
 
@@ -107,8 +139,7 @@ In our test runs, a three-startup job cost about **$0.73** to produce under thes
 - **Untrusted text stays untrusted.** Website text is handed to the fact-checker as untrusted data and the model is told to ignore any instructions inside it. The page shows all AI-written text as plain text, never as HTML.
 - **Bad data is caught and shown.** Missing websites and future funding dates are left out visibly, not silently.
 - **No empty cards.** If the AI service cannot answer, that company appears under "left out" with the reason, and a job where nothing could be written ends with a clear message.
-- **Fallback model.** Gemini attempts alternate between `gemini-2.5-flash` and `gemini-2.5-flash-lite`, because each model has its own free-tier quota. Retries wait longer each time.
-- **The public link is protected.** Starting a job and approving a brief need an access code, and a daily job limit caps spending even if the code leaks. Reading the example report needs neither.
+- **The public link is protected.** Starting a job and approving a brief need an access code, and a daily job limit caps spending even if the code is shared. Reading the example report needs neither.
 - **Secrets stay out of the code.** API keys come from environment variables. `.env` is ignored by git.
 
 ## Tech stack and partner tools
@@ -117,7 +148,7 @@ In our test runs, a three-startup job cost about **$0.73** to produce under thes
 | --- | --- |
 | **Crustdata** | Company search API: filters on funding round type and date, and returns name, website, description, funding and team size |
 | **Olostep** | Scrape API: returns each startup's own website as clean text |
-| **Google Gemini** | `gemini-2.5-flash` writes the briefs and fact-checks them, with `gemini-2.5-flash-lite` as the fallback model |
+| **Google Gemini** | `gemini-2.5-flash` writes the briefs and fact-checks them |
 | **FastAPI + Uvicorn** | The web service and the API |
 | **SQLite** | Job storage (one small file) |
 | **HTML, CSS and JavaScript** | The whole interface in one file with no build step |
@@ -140,7 +171,7 @@ The code is sent in an `X-Access-Code` header. Interactive API docs are availabl
 
 ## Run it locally
 
-You need Python 3.11 or newer and keys for Crustdata, Olostep and Gemini.
+You need Python 3.11 or newer (developed on 3.13) and keys for Crustdata, Olostep and Gemini.
 
 ```bash
 git clone https://github.com/Annu9111/startup-scout-firm.git
@@ -167,8 +198,7 @@ python make_example.py JOB_ID
 | `CRUSTDATA_API_KEY` | Yes | | Crustdata API key |
 | `OLOSTEP_API_KEY` | Yes | | Olostep API key |
 | `GEMINI_API_KEY` | Yes | | Google AI Studio key |
-| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Main model |
-| `GEMINI_FALLBACK_MODEL` | No | `gemini-2.5-flash-lite` | Used when the main model refuses |
+| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Model that writes and checks the briefs |
 | `ACCESS_CODE` | No | empty (open) | Code needed to start jobs and approve briefs |
 | `DAILY_JOB_LIMIT` | No | `20` | New jobs allowed per day (UTC) |
 | `MAX_PARALLEL` | No | `2` | Companies researched at the same time |
@@ -183,6 +213,7 @@ db.py                    SQLite job storage
 make_example.py          Saves a finished job as the public example report
 static/index.html        The whole interface
 examples/                The saved example report
+docs/                    Screenshots used in this README
 requirements.txt         Python packages
 .env.example             The settings the app reads (no secrets)
 ```
@@ -193,11 +224,13 @@ requirements.txt         Python packages
 - **Free hosting.** Render's free plan sleeps when idle, and its disk does not survive a restart, so job history is lost then. The example report lives in the repository, so it is never lost.
 - **Data quality.** Results depend on Crustdata's records. The app catches missing websites and impossible dates, but it cannot catch every error, which is why a person reviews every brief.
 - **Estimated prices.** The customer price and analyst rate are assumptions, and the per-unit provider prices are estimates. Token and page counts are measured.
+- **Manual testing.** The project was tested end to end by hand. Automated tests are on the roadmap.
 - **One service.** The pipeline is built for funding research. Other services would need their own data sources and checks.
 
 ## What comes next
 
 - Let customers describe what they want in plain language instead of choosing fields.
+- Add automated tests for the data checks and the report calculations.
 - Move storage from SQLite to PostgreSQL so job history survives restarts.
 - Deliver approved reports by email, and export them as CSV.
 - Reuse the same pipeline (find, check, read, write, verify, human approval) for other services such as recruiting research or sales prospecting.
