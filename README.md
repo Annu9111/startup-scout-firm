@@ -5,7 +5,7 @@
 ### Live demo: https://startup-scout-firm.onrender.com
 
 - **Fastest way to see it:** open the link and click **See a finished example report**. No code needed, no credits spent.
-- **To run a new job:** you need an access code, which is given in the submission notes. Every job spends paid API credits, so the code and a daily job limit protect them.
+- **To run a new job:** you need an access code, which is given here scout-nov26. Every job spends paid API credits, so the code and a daily job limit protect them.
 - **Free hosting note:** the site sleeps when nobody is using it, so the first load can take about a minute.
 
 Built for **Homingo Hack Days 2026**, **Agents track**, problem statement **A2: The full-stack AI firm**.
