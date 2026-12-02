@@ -12,10 +12,12 @@ OLOSTEP_KEY = os.getenv("OLOSTEP_API_KEY")
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 # A second model with its own quota. Used automatically when the main model refuses.
-GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite")
+GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-flash-lite-latest")
 
 # The most recent Gemini problem, so the page can show the real reason.
 LAST_ERROR = {"text": ""}
+# Models that answered 404 (for example "no longer available"). They are not tried again.
+UNAVAILABLE_MODELS = set()
 
 
 def _add_usage(usage, data):
@@ -40,6 +42,10 @@ def _gemini(prompt, usage=None, json_mode=False):
     """
     for attempt in range(4):
         model = GEMINI_MODEL if attempt % 2 == 0 else GEMINI_FALLBACK_MODEL
+        if model in UNAVAILABLE_MODELS:
+            model = next((m for m in (GEMINI_MODEL, GEMINI_FALLBACK_MODEL) if m not in UNAVAILABLE_MODELS), None)
+            if model is None:
+                break
         config = {}
         if json_mode:
             config["responseMimeType"] = "application/json"
@@ -63,6 +69,8 @@ def _gemini(prompt, usage=None, json_mode=False):
                 return text.strip()
             LAST_ERROR["text"] = f"{model} answered {r.status_code}: {r.text[:200]}"
             print(f"   gemini {model} status {r.status_code}: {r.text[:200]}")
+            if r.status_code == 404:
+                UNAVAILABLE_MODELS.add(model)
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as e:
             LAST_ERROR["text"] = f"{model} problem: {type(e).__name__} {e}"
             print(f"   gemini {model} problem: {type(e).__name__} {e}")
