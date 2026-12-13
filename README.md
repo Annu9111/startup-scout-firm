@@ -15,6 +15,8 @@
 | --- | --- |
 | **Live demo** | https://startup-scout-firm.onrender.com |
 | **Access code** | `scout-nov26` |
+| **Demo Video** | https://drive.google.com/file/d/1RIeS17AyZljbNkdew-hnHD8d3r1uXPDz/view?usp=drive_link |
+
 
 1. Open the live demo.
 2. **No code needed:** click **See a finished example report** to see a real report with its fact-check results and business panel.
